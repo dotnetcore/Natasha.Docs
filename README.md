@@ -13,9 +13,19 @@ pnpm install
 pnpm dev
 pnpm build
 pnpm preview
+pnpm check
 ```
 
 `pnpm build` 把静态文件输出到 `dist/`，`pnpm preview` 用来预览构建结果。站内搜索只在构建后的站点里可用。
+
+`pnpm check` 用 [Vite+](https://viteplus.dev/) 检查代码格式、lint 和类型，`pnpm format` 按同一套规则格式化代码。
+
+## 部署
+
+推送到 `main` 后有两条部署工作流：
+
+- Azure Static Web Apps：正式站点 <https://natasha.dotnetcore.xyz>。
+- GitHub Pages：需要先在仓库的 Settings → Pages 里把来源设为 GitHub Actions。
 
 ## 编写文档
 
