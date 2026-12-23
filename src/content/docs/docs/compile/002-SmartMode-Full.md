@@ -11,7 +11,7 @@ sidebar:
 
 ## 前提条件
 
-1. 引入 `DotNetCore.Natasha.CSharp.Compiler.Domain` Core 版本的编译域包。
+1. 引入 `DotNetCore.Natasha.CSharp.Compiler` 编译单元包和 `DotNetCore.Natasha.CSharp.Compiler.Domain` Core 版本的编译域包。
 2. 使用预热方法为智能编译做准备。
 3. 智能编译。
 

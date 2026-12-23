@@ -12,7 +12,7 @@ sidebar:
 ## 前提条件
 
 1. 引入 `DotNetCore.Compile.Environment` 环境包， 该包将在编译时输出引用程序集到 refs 文件夹下。
-2. 引入 `DotNetCore.Natasha.CSharp.Compiler.Domain` Core 版本的编译域包。
+2. 引入 `DotNetCore.Natasha.CSharp.Compiler` 编译单元包和 `DotNetCore.Natasha.CSharp.Compiler.Domain` Core 版本的编译域包。
 3. 使用预热方法为智能编译做准备。
 4. 智能编译。
 

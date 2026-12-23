@@ -7,7 +7,7 @@ sidebar:
 
 ## 开始
 
-引用包 `DotNetCore.Natasha.Domain` 或 `DotNetCore.Natasha.CSharp.Compiler.Domain`;
+只使用域功能时，引用包 `DotNetCore.Natasha.Domain`。要在域里编译代码时，同时引用 `DotNetCore.Natasha.CSharp.Compiler` 和 `DotNetCore.Natasha.CSharp.Compiler.Domain`。
 
 `DotNetCore.Natasha.Domain` 为 域 的实现包。
 `DotNetCore.Natasha.CSharp.Compiler.Domain` 为 Natasha 编译单元与 域的粘合包。

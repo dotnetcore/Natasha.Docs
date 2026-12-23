@@ -14,7 +14,7 @@ sidebar:
 
 `DotNetCore.Natasha.Domain` Natasha 官方的 Core3.0+ 域操作包。
 
-`Natasha.CSharp.Compiler.Domain` 继承自 `DotNetCore.Natasha.Domain` 并实现了 `DotNetCore.Natasha.DynamicLoad.Base` 编译粘合接口包。
+`Natasha.CSharp.Compiler.Domain` 继承自 `DotNetCore.Natasha.Domain` 并实现了 `DotNetCore.Natasha.DynamicLoad.Base` 编译粘合接口包。它不包含编译单元，编译代码时还要引用 `DotNetCore.Natasha.CSharp.Compiler`。
 
 ### 编译单元包
 
