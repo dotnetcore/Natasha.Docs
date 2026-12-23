@@ -4,3 +4,45 @@
     --sl-content-width: min(67.5rem, calc(100vw - 2rem));
   }
 }
+
+/* 首页的编译舞台要两栏放得下，不跟随正文的“窄”偏好。 */
+@media (min-width: 50em) {
+  :root[data-has-hero] {
+    --sl-content-width: min(70rem, calc(100vw - 3rem));
+  }
+}
+
+/* 首页的卖点：左边是名称，右边是说明。 */
+.reasons {
+  margin: 0.75rem 0 0;
+}
+
+.reasons > div {
+  margin: 0;
+  display: grid;
+  gap: 0.25rem 2rem;
+  padding-block: 1rem;
+  border-top: 1px solid var(--sl-color-hairline);
+}
+
+.reasons dt {
+  font-size: var(--sl-text-lg);
+  font-weight: 600;
+  color: var(--sl-color-white);
+}
+
+.reasons > div > dd {
+  margin: 0;
+  padding: 0;
+}
+
+.reasons dd a {
+  display: block;
+  width: fit-content;
+}
+
+@media (min-width: 50em) {
+  .reasons > div {
+    grid-template-columns: 14rem 1fr;
+  }
+}

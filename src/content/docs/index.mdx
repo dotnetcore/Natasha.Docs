@@ -1,10 +1,10 @@
 ---
 title: Natasha
-description: Docs about Natasha project
+description: Natasha 是基于 Roslyn 的 C# 动态程序集构建库，可以在程序运行时用 C# 代码构建程序集、类型和方法。
 template: splash
 hero:
-  image:
-    html: '<img src="/images/console.gif" style="width:100%;height:auto" alt="Console 动态生成类型" />'
+  title: 在程序运行时，用 C# 代码构建程序集
+  tagline: Natasha 基于 Roslyn。把动态逻辑写成 C# 源码，编译后直接调用，用完卸载整个域，不用手写 IL。
   actions:
     - text: 开发文档
       link: /docs/
@@ -15,24 +15,34 @@ hero:
       variant: minimal
 ---
 
-import { Card, CardGrid } from '@astrojs/starlight/components'
+## 安装
 
-<CardGrid>
-  <Card title="动态构建">
-    <img src="/images/concurrency.svg" alt="" width="200" height="200" />
+```shell wrap
+dotnet add package DotNetCore.Natasha.CSharp.Compiler
+dotnet add package DotNetCore.Natasha.CSharp.Compiler.Domain
+```
 
-    基于 Roslyn 的 C# 动态程序集构建库，该库允许开发者在运行时使用 C# 代码构建域 / 程序集 / 类 / 结构体 / 枚举 / 接口 / 方法等，使得程序在运行的时候可以增加新的模块及功能。
-  </Card>
-  <Card title="安全可控">
-    <img src="/images/scale-out.svg" alt="" width="200" height="200" />
+装好两个包，把上面的代码放进控制台项目的 `Program.cs` 就能运行。示例用到了原始字符串，目标框架需要 .NET 7 或更高版本，并保留默认开启的 `ImplicitUsings`。编译单元包面向 `netstandard2.0`，域功能需要 .NET Core 3.1 及以上。
 
-    Natasha 集成了域管理/插件管理，可以实现域隔离，域卸载，热拔插等功能。
-  </Card>
-  <Card title="全面易用">
-    <img src="/images/full-lifetime.svg" alt="" width="200" height="200" />
+## 为什么用 Natasha
 
-    该库遵循完整的编译流程，提供完整的错误提示， 可自动添加引用，完善的数据结构构建模板让开发者只专注于程序集脚本的编写，兼容 netcoreapp2.0+ / netcoreapp3.0+, 跨平台，统一、简便的链式 API。
-  </Card>
-</CardGrid>
+<dl class="reasons">
+  <div>
+    <dt>直接写 C# 代码</dt>
+    <dd>动态逻辑用 C# 源码表达，不用手写 IL 或拼表达式树。<a href="/docs/常见问题/">对比 Emit、表达式树和 Natasha 的写法</a></dd>
+  </div>
+  <div>
+    <dt>域隔离与卸载</dt>
+    <dd>支持域管理、插件管理和热插拔。<a href="/docs/compile/Domain/">域的概念与使用</a></dd>
+  </div>
+  <div>
+    <dt>完整编译流程</dt>
+    <dd>提供完整的错误提示，可以自动添加引用和 <code>using</code>。<a href="/docs/compile/SmartMode-Full/">智能编译模式</a></dd>
+  </div>
+  <div>
+    <dt>按需控制内存</dt>
+    <dd>可以预热全部元数据，省去准备工作；也可以只添加用到的引用。<a href="/docs/compile/Metadata/">元数据管理与微调</a></dd>
+  </div>
+</dl>
 
 [.NET Core Community (NCC)](https://github.com/dotnetcore) · MIT © dotnetcore

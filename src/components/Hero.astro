@@ -1,0 +1,59 @@
+---
+import Default from '@astrojs/starlight/components/Hero.astro'
+import { LinkButton } from '@astrojs/starlight/components'
+import CompileStage from './CompileStage.astro'
+
+const { id, entry } = Astro.locals.starlightRoute
+const { title = entry.data.title, tagline, actions = [] } = entry.data.hero || {}
+---
+
+{/* 只改首页。404 页也有 hero，继续用 Starlight 的。 */}
+{
+  id !== '' ? (
+    <Default />
+  ) : (
+    <div class="home-hero">
+      <h1 id="_top" data-page-title set:html={title} />
+      {tagline && <p class="tagline" set:html={tagline} />}
+      <div class="actions">
+        {actions.map(({ attrs, icon, link, text, variant }) => (
+          <LinkButton href={link} variant={variant} icon={icon?.name} {...attrs}>
+            {text}
+          </LinkButton>
+        ))}
+      </div>
+      <CompileStage />
+    </div>
+  )
+}
+
+<style>
+  .home-hero {
+    padding-block: 0 0.5rem;
+  }
+
+  h1 {
+    margin: 0;
+    font-size: clamp(var(--sl-text-3xl), 1rem + 3.2vw, 3rem);
+    line-height: 1.2;
+    font-weight: 700;
+    text-wrap: balance;
+    color: var(--sl-color-white);
+  }
+
+  .tagline {
+    margin: 0.5rem 0 0;
+    max-width: 52em;
+    font-size: var(--sl-text-lg);
+    line-height: 1.6;
+    color: var(--sl-color-gray-2);
+    text-wrap: pretty;
+  }
+
+  .actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.75rem 1.5rem;
+    margin-block: 1rem 1.25rem;
+  }
+</style>

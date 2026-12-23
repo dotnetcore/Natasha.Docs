@@ -38,6 +38,7 @@ export default defineConfig({
       ],
       customCss: ['./src/styles/themes.css', './src/styles/site.css'],
       components: {
+        Hero: './src/components/Hero.astro',
         MarkdownContent: './src/components/MarkdownContent.astro',
         PageTitle: './src/components/PageTitle.astro',
         ThemeSelect: './src/components/ThemeSelect.astro',

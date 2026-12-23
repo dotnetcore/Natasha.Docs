@@ -1,0 +1,519 @@
+---
+import { uiLabels } from '../ui-labels'
+
+const { stage } = uiLabels(Astro.locals.starlightRoute.lang)
+
+// 首页示例。改这里时要放进控制台项目跑一遍，页面上写着它能直接运行。
+// steps 是这一行在动画的哪几个阶段高亮；source 标记动态源码，动画里逐字输入并飞入编译器。
+const program: { code: string; steps?: number[]; source?: boolean }[] = [
+  { code: 'NatashaManagement.Preheating<' },
+  { code: '    NatashaDomainCreator>(true, true);' },
+  { code: '' },
+  { code: 'var source = """', steps: [0] },
+  { code: '    public static class A', steps: [0], source: true },
+  { code: '    {', steps: [0], source: true },
+  { code: '        public static string Say()', steps: [0], source: true },
+  { code: '            => "Hello World!";', steps: [0], source: true },
+  { code: '    }', steps: [0], source: true },
+  { code: '    """;', steps: [0] },
+  { code: '' },
+  { code: 'var builder = new AssemblyCSharpBuilder();', steps: [1] },
+  { code: 'var say = builder' },
+  { code: '    .UseRandomLoadContext()', steps: [1] },
+  { code: '    .UseSmartMode()', steps: [1] },
+  { code: '    .Add(source)', steps: [1] },
+  { code: '    .GetAssembly()', steps: [1, 2] },
+  { code: '    .GetDelegateFromShortName<Func<string>>(', steps: [2] },
+  { code: '        "A", "Say");', steps: [2] },
+  { code: '' },
+  { code: 'Console.WriteLine(say());', steps: [3] },
+  { code: 'builder.LoadContext.Dispose();', steps: [4] },
+]
+
+const escape = (text: string) => text.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')
+
+const highlight = (code: string, source = false) =>
+  (code.match(/"""|"[^"]*"|=>|\w+|\s+|./g) ?? [])
+    .map((token, index, all) => {
+      if (/^\s+$/.test(token)) return token
+      let kind = 'p'
+      if (token.startsWith('"')) kind = 's'
+      else if (/^(var|public|static|class|string|new|true)$/.test(token)) kind = 'k'
+      else if (/^[A-Za-z_]/.test(token)) kind = /^[(<]/.test(all[index + 1] ?? '') && !/^(Func|AssemblyCSharpBuilder|NatashaDomainCreator)$/.test(token) ? 'm' : /^[A-Z]/.test(token) ? 't' : 'p'
+      if (!source) return `<span class="${kind}">${escape(token)}</span>`
+      // 动态源码拆到单个字符，逐字输入时版面不跳动。
+      return `<span class="${kind}" data-fly="${kind}">${[...token].map((char) => `<i>${escape(char)}</i>`).join('')}</span>`
+    })
+    .join('')
+
+const code = program
+  .map((line) => `<span class="line${line.source ? ' source' : ''}" data-steps="${(line.steps ?? []).join(' ')}">${highlight(line.code, line.source)}</span>`)
+  .join('\n')
+
+const durations = [3.2, 2.8, 2.4, 2.8, 3.4]
+---
+
+<compile-stage class="stage not-content" data-copied={stage.copied}>
+  <div class="body">
+    <div class="code">
+      <div class="head">
+        <span>Program.cs</span>
+        <button type="button" class="copy">{stage.copy}</button>
+      </div>
+      <pre tabindex="0"><code set:html={code} /></pre>
+    </div>
+
+    <div class="runtime" aria-hidden="true">
+      <div class="gate">
+        <span>{stage.compiler}</span>
+        <span class="meter"><span></span></span>
+      </div>
+      <div class="domain">
+        <div class="domain-body">
+          <p class="meta"><code>NatashaLoadContext</code> <code data-id="context">N3229694a…</code></p>
+          <p class="meta">{stage.collectible}</p>
+          <div class="assembly">
+            <p class="meta">{stage.assembly} <code data-id="assembly">2ab2dc07…</code></p>
+            <p class="type"><code>class A</code></p>
+            <p class="method"><code>string Say()</code></p>
+            <div class="cells"></div>
+          </div>
+        </div>
+        <p class="gone">{stage.collected}</p>
+      </div>
+      <div class="handle-row">
+        <p class="handle">
+          <span class="held">{stage.delegate}</span>
+          <span class="released">{stage.released}</span>
+          <code>Func&lt;string&gt; say</code>
+        </p>
+      </div>
+      <div class="console">
+        <p class="meta">{stage.console}</p>
+        <p class="output"><code>Hello World!</code></p>
+      </div>
+    </div>
+
+    <canvas aria-hidden="true"></canvas>
+  </div>
+
+  <div class="controls">
+    <button type="button" class="play" data-play={stage.play} data-pause={stage.pause}>
+      <svg class="icon-play" viewBox="0 0 16 16" aria-hidden="true"><path d="M4 2.5v11l9.5-5.5z"></path></svg>
+      <svg class="icon-pause" viewBox="0 0 16 16" aria-hidden="true"><path d="M3.5 2.5h3v11h-3zM9.5 2.5h3v11h-3z"></path></svg>
+    </button>
+    <div class="timeline">
+      <div class="steps">
+        {stage.steps.map((step, index) => (
+          <button type="button" data-duration={durations[index]} style={`flex-grow:${durations[index]}`}>
+            {step.name}
+          </button>
+        ))}
+      </div>
+      <input type="range" min="0" step="0.01" value="0" aria-label={stage.timeline} />
+    </div>
+  </div>
+
+  <ol class="captions">
+    {stage.steps.map((step) => <li data-name={step.name}>{step.caption}</li>)}
+  </ol>
+</compile-stage>
+
+<script src="./compile-stage.ts"></script>
+
+<style>
+  .stage {
+    display: block;
+    container-type: inline-size;
+    text-align: start;
+    font-size: var(--sl-text-sm);
+    line-height: 1.6;
+  }
+
+  p {
+    margin: 0;
+  }
+
+  code {
+    font-family: var(--__sl-font-mono);
+  }
+
+  .body {
+    position: relative;
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    border: 1px solid var(--sl-color-hairline);
+    border-radius: 12px;
+    overflow: hidden;
+    background: var(--sl-color-black);
+  }
+
+  canvas {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    pointer-events: none;
+  }
+
+  .code {
+    min-width: 0;
+    background: var(--sl-color-gray-7, var(--sl-color-gray-6));
+  }
+
+  .head {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 0.5rem 1rem;
+    border-bottom: 1px solid var(--sl-color-hairline);
+    color: var(--sl-color-gray-2);
+    font-family: var(--__sl-font-mono);
+  }
+
+  button {
+    font: inherit;
+    color: var(--sl-color-text);
+    background: transparent;
+    cursor: pointer;
+  }
+
+  button:focus-visible,
+  input:focus-visible,
+  pre:focus-visible {
+    outline: 2px solid var(--sl-color-text-accent);
+    outline-offset: 2px;
+  }
+
+  .copy {
+    border: 1px solid var(--sl-color-gray-5);
+    border-radius: 999px;
+    padding: 0.2rem 0.75rem;
+    font-family: var(--__sl-font);
+  }
+
+  .copy:hover,
+  .play:hover {
+    border-color: var(--sl-color-text-accent);
+  }
+
+  pre {
+    margin: 0;
+    padding: 0.5rem 1rem;
+    overflow-x: auto;
+    font-size: 0.8125rem;
+    line-height: 1.6;
+    color: var(--sl-color-gray-1);
+    tab-size: 4;
+  }
+
+  pre code {
+    display: block;
+    width: max-content;
+    min-width: 100%;
+  }
+
+  pre :global(.line) {
+    display: inline-block;
+    min-width: 100%;
+    min-height: 1.6em;
+    vertical-align: top;
+    border-radius: 4px;
+    transition: background-color 0.25s;
+  }
+
+  pre :global(.line:empty) {
+    min-height: 0.8em;
+  }
+
+  pre :global(.line.on) {
+    background: var(--sl-color-accent-low);
+    color: var(--sl-color-white);
+  }
+
+  pre :global(i) {
+    font-style: normal;
+  }
+
+  pre :global(i.pending) {
+    visibility: hidden;
+  }
+
+  pre :global(.k) {
+    color: var(--sl-color-purple-high);
+  }
+
+  pre :global(.t) {
+    color: var(--sl-color-blue-high);
+  }
+
+  pre :global(.m) {
+    color: var(--sl-color-orange-high);
+  }
+
+  pre :global(.s) {
+    color: var(--sl-color-green-high);
+  }
+
+  .runtime {
+    display: flex;
+    flex-direction: column;
+    gap: 0.75rem;
+    min-width: 0;
+    padding: 1rem;
+    border-top: 1px solid var(--sl-color-hairline);
+  }
+
+  .meta {
+    color: var(--sl-color-gray-2);
+    overflow-wrap: anywhere;
+  }
+
+  .gate {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+    padding: 0.5rem 0.75rem;
+    border: 1px solid var(--sl-color-gray-5);
+    border-radius: 999px;
+    white-space: nowrap;
+    transition: border-color 0.25s;
+  }
+
+  .gate.on {
+    border-color: var(--sl-color-text-accent);
+  }
+
+  .meter {
+    flex: 1;
+    height: 4px;
+    background: var(--sl-color-gray-5);
+    overflow: hidden;
+  }
+
+  .meter span {
+    display: block;
+    height: 100%;
+    background: var(--sl-color-text-accent);
+    transform: scaleX(var(--fill, 1));
+    transform-origin: left;
+  }
+
+  .domain {
+    position: relative;
+    border: 2px dashed var(--sl-color-gray-4);
+    border-radius: 12px;
+    padding: 0.75rem;
+  }
+
+  .domain-body {
+    opacity: var(--alive, 1);
+  }
+
+  .assembly {
+    margin-top: 0.5rem;
+    border: 1px solid var(--sl-color-gray-4);
+    border-radius: 8px;
+    padding: 0.5rem 0.75rem;
+    opacity: var(--built, 1);
+  }
+
+  .type {
+    color: var(--sl-color-white);
+  }
+
+  .method {
+    display: inline-block;
+    margin-block: 0.25rem 0.5rem;
+    margin-inline-start: 1rem;
+    border: 1px solid var(--sl-color-gray-5);
+    border-radius: 6px;
+    padding: 0 0.5rem;
+    color: var(--sl-color-white);
+  }
+
+  .method.on {
+    border-color: var(--sl-color-text-accent);
+    background: var(--sl-color-accent-low);
+  }
+
+  .cells {
+    height: 34px;
+  }
+
+  .gone {
+    position: absolute;
+    inset: 0;
+    display: grid;
+    place-content: center;
+    text-align: center;
+    padding: 1rem;
+    color: var(--sl-color-white);
+    opacity: var(--collected, 0);
+  }
+
+  .handle-row {
+    display: flex;
+    justify-content: flex-end;
+    padding-inline-end: 0.75rem;
+  }
+
+  .handle {
+    display: flex;
+    gap: 0.5rem;
+    border: 1px solid var(--sl-color-gray-4);
+    border-radius: 999px;
+    padding: 0.25rem 0.75rem;
+    opacity: var(--held, 1);
+  }
+
+  .released,
+  .handle.free .held {
+    display: none;
+  }
+
+  .handle.free .released {
+    display: inline;
+  }
+
+  .handle.free {
+    border-style: dashed;
+    color: var(--sl-color-gray-2);
+  }
+
+  .console {
+    border: 1px solid var(--sl-color-gray-5);
+    border-radius: 8px;
+    padding: 0.5rem 0.75rem;
+  }
+
+  .output {
+    color: var(--sl-color-white);
+    opacity: var(--printed, 1);
+  }
+
+  .output::before {
+    content: '> ';
+    color: var(--sl-color-gray-3);
+    font-family: var(--__sl-font-mono);
+  }
+
+  .controls {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+    margin-top: 0.75rem;
+  }
+
+  .play {
+    flex: none;
+    display: grid;
+    place-content: center;
+    width: 2.75rem;
+    height: 2.75rem;
+    border: 1px solid var(--sl-color-gray-5);
+    border-radius: 999px;
+    padding: 0;
+  }
+
+  .play svg {
+    width: 1rem;
+    height: 1rem;
+    fill: currentColor;
+  }
+
+  .play .icon-pause,
+  .play.playing .icon-play {
+    display: none;
+  }
+
+  .play.playing .icon-pause {
+    display: block;
+  }
+
+  .timeline {
+    flex: 1;
+    min-width: 0;
+  }
+
+  .steps {
+    display: flex;
+    gap: 2px;
+  }
+
+  .steps button {
+    flex-basis: 0;
+    min-width: 0;
+    border: 0;
+    border-radius: 6px;
+    padding: 0.3rem 0;
+    color: var(--sl-color-gray-2);
+    white-space: nowrap;
+  }
+
+  .steps button:hover {
+    color: var(--sl-color-white);
+  }
+
+  .steps button[aria-current='step'] {
+    background: var(--sl-color-accent-low);
+    color: var(--sl-color-white);
+  }
+
+  input {
+    display: block;
+    width: 100%;
+    margin: 0;
+    height: 1.25rem;
+    accent-color: var(--sl-color-text-accent);
+    cursor: pointer;
+  }
+
+  .captions {
+    margin: 0.5rem 0 0;
+    padding: 0;
+    list-style: none;
+    display: grid;
+    color: var(--sl-color-gray-2);
+    font-size: var(--sl-text-base);
+  }
+
+  /* 脚本接管后，五条说明叠在同一格，只显示当前阶段，高度不变。 */
+  .stage:defined .captions li {
+    grid-area: 1 / 1;
+    visibility: hidden;
+  }
+
+  .stage:defined .captions li.on {
+    visibility: visible;
+  }
+
+  .stage:not(:defined) .controls,
+  .stage:not(:defined) .copy {
+    display: none;
+  }
+
+  @container (max-width: 30rem) {
+    pre {
+      padding-inline: 0.5rem;
+      font-size: 0.75rem;
+    }
+  }
+
+  @container (min-width: 45rem) {
+    .body {
+      grid-template-columns: minmax(0, 6fr) minmax(0, 4fr);
+    }
+
+    .runtime {
+      border-top: 0;
+      border-inline-start: 1px solid var(--sl-color-hairline);
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    pre :global(.line) {
+      transition: none;
+    }
+  }
+</style>
