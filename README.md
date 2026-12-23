@@ -20,6 +20,16 @@ pnpm check
 
 `pnpm check` 用 [Vite+](https://viteplus.dev/) 检查代码格式、lint 和类型，`pnpm format` 按同一套规则格式化代码。
 
+## 站点功能
+
+下面几项是在 Starlight 默认功能上加的，做法参照 [hagilight](https://github.com/HagiCode-org/hagilight)，没有引入它的依赖。
+
+- 正文宽窄切换：`src/components/PageTitle.astro` 和 `src/styles/site.css`。
+- 配色选择：`src/components/ThemeSelect.astro` 和 `src/styles/themes.css`。没有选过的读者看到森林配色，明暗跟随系统。
+- 图片点击放大：`src/components/MarkdownContent.astro`。只对带 `alt`、且不在链接里的正文图片生效。
+- 分享图和结构化数据：`src/route-data.ts`。爬虫规则在 `public/robots.txt`。
+- 这些组件的界面文字在 `src/ui-labels.ts`，增加语言时在这里补充。
+
 ## 部署
 
 推送到 `main` 后有两条部署工作流：

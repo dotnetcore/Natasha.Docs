@@ -1,0 +1,60 @@
+---
+import { Icon } from '@astrojs/starlight/components'
+import Select from '@astrojs/starlight/components/Select.astro'
+import { THEMES } from '../preferences'
+import { uiLabels } from '../ui-labels'
+
+const labels = uiLabels(Astro.locals.starlightRoute.lang)
+const light = Astro.locals.t('themeSelect.light')
+const dark = Astro.locals.t('themeSelect.dark')
+const options = [
+  { label: labels.followSystem, value: 'system', selected: true },
+  ...THEMES.flatMap((theme) => [
+    { label: `${labels.themes[theme]} · ${light}`, value: `${theme}-light`, selected: false },
+    { label: `${labels.themes[theme]} · ${dark}`, value: `${theme}-dark`, selected: false },
+  ]),
+]
+---
+
+<theme-picker>
+  <Select label={Astro.locals.t('themeSelect.accessibleLabel')} options={options} width="9em">
+    <Icon name="laptop" slot="icon" />
+  </Select>
+</theme-picker>
+
+<script>
+  import { SYSTEM_PALETTE, THEME_KEY } from '../preferences'
+
+  // starlight-theme 是 Starlight 自己的键，它的首屏脚本按这个值决定明暗。
+  const MODE_KEY = 'starlight-theme'
+  const read = (key: string) => {
+    try {
+      return localStorage.getItem(key)
+    } catch {
+      return null
+    }
+  }
+  const systemMode = matchMedia('(prefers-color-scheme: light)')
+  const selects = () => document.querySelectorAll<HTMLSelectElement>('theme-picker select')
+  // 旧版本只记录了明暗。这类读者看到的是默认配色加上自己选过的明暗。
+  const current = () => read(THEME_KEY) || (read(MODE_KEY) ? `${SYSTEM_PALETTE}-${read(MODE_KEY)}` : 'system')
+  const sync = () => selects().forEach((select) => (select.value = current()))
+
+  function apply(choice: string) {
+    const [theme, mode] = choice === 'system' ? [SYSTEM_PALETTE, ''] : choice.split('-')
+    document.documentElement.dataset.colorTheme = theme
+    document.documentElement.dataset.theme = mode || (systemMode.matches ? 'light' : 'dark')
+    try {
+      localStorage.setItem(THEME_KEY, choice)
+      localStorage.setItem(MODE_KEY, mode)
+    } catch {}
+    sync()
+  }
+
+  // 页头和移动端菜单里各有一个选择框。
+  selects().forEach((select) => select.addEventListener('change', () => apply(select.value)))
+  systemMode.addEventListener('change', () => {
+    if (!read(MODE_KEY)) document.documentElement.dataset.theme = systemMode.matches ? 'light' : 'dark'
+  })
+  sync()
+</script>

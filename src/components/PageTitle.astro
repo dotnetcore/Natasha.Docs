@@ -1,0 +1,62 @@
+---
+import Default from '@astrojs/starlight/components/PageTitle.astro'
+import { uiLabels } from '../ui-labels'
+
+const labels = uiLabels(Astro.locals.starlightRoute.lang)
+---
+
+<Default />
+<div class="width-toggle print:hidden" role="group" aria-label={labels.contentWidth}>
+  <button type="button" data-width="wide">{labels.wide}</button>
+  <button type="button" data-width="narrow">{labels.narrow}</button>
+</div>
+
+<script>
+  import { WIDTH_KEY } from '../preferences'
+
+  const root = document.documentElement
+  const buttons = document.querySelectorAll<HTMLButtonElement>('.width-toggle button')
+  const sync = () => buttons.forEach((button) => button.setAttribute('aria-pressed', String(button.dataset.width === root.dataset.contentWidth)))
+  buttons.forEach((button) =>
+    button.addEventListener('click', () => {
+      root.dataset.contentWidth = button.dataset.width
+      try {
+        localStorage.setItem(WIDTH_KEY, button.dataset.width!)
+      } catch {}
+      sync()
+    }),
+  )
+  sync()
+</script>
+
+<style>
+  .width-toggle {
+    display: none;
+    gap: 0.25rem;
+    margin-top: 0.75rem;
+    padding: 0.25rem;
+    border: 1px solid var(--sl-color-hairline);
+    border-radius: 0.5rem;
+    background: var(--sl-color-bg-sidebar);
+  }
+
+  @media (min-width: 50em) {
+    .width-toggle {
+      display: inline-flex;
+    }
+  }
+
+  button {
+    border: 0;
+    border-radius: 0.25rem;
+    padding: 0.35rem 0.75rem;
+    color: var(--sl-color-text);
+    background: transparent;
+    cursor: pointer;
+  }
+
+  button[aria-pressed='true'] {
+    color: var(--sl-color-text-invert);
+    background: var(--sl-color-bg-accent);
+  }
+</style>

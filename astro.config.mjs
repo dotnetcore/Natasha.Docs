@@ -3,6 +3,7 @@ import { fileURLToPath } from 'node:url'
 import { defineConfig } from 'astro/config'
 import starlight from '@astrojs/starlight'
 import { satteri } from '@astrojs/markdown-satteri'
+import { prePaint } from './src/preferences'
 
 // 旧站点的中文页面在 /zh-Hans/ 下。这些网址会落到 404 页，再去掉前缀跳到现在的地址。
 const redirectOldLocale = "/^\\/(zh-Hans|ja-JP)\\//.test(location.pathname)&&location.replace(location.pathname.replace(/^\\/[^/]+/,'')+location.search+location.hash)"
@@ -28,11 +29,21 @@ const prefixBase = {
   },
 }
 
+// 正文图片延迟加载。
+const lazyImage = {
+  filter: ['img'],
+  visit(node, context) {
+    context.setProperty(node, 'loading', 'lazy')
+    context.setProperty(node, 'decoding', 'async')
+  },
+}
+const lazyImages = { name: 'lazy-images', element: lazyImage, mdxJsxFlowElement: lazyImage, mdxJsxTextElement: lazyImage }
+
 export default defineConfig({
   base,
   site: 'https://natasha.dotnetcore.xyz',
   // 保留正文里的直引号，不自动换成弯引号。
-  markdown: { processor: satteri({ features: { smartPunctuation: false } }) },
+  markdown: { processor: satteri({ features: { smartPunctuation: false }, hastPlugins: [lazyImages] }) },
   integrations: [
     starlight({
       title: 'Natasha',
@@ -45,7 +56,17 @@ export default defineConfig({
       editLink: { baseUrl: 'https://github.com/dotnetcore/Natasha.Docs/edit/main/' },
       // 部分旧文档的代码块写的是 CS 和 C#。
       expressiveCode: { shiki: { langAlias: { CS: 'csharp', 'C#': 'csharp' } } },
-      head: [{ tag: 'script', content: redirectOldLocale }],
+      head: [
+        { tag: 'script', content: redirectOldLocale },
+        { tag: 'script', content: prePaint },
+      ],
+      customCss: ['./src/styles/themes.css', './src/styles/site.css'],
+      components: {
+        MarkdownContent: './src/components/MarkdownContent.astro',
+        PageTitle: './src/components/PageTitle.astro',
+        ThemeSelect: './src/components/ThemeSelect.astro',
+      },
+      routeMiddleware: './src/route-data.ts',
       sidebar: [
         'docs',
         'docs/00-1-Why',

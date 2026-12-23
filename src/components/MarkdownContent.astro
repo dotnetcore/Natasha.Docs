@@ -1,0 +1,69 @@
+---
+import Default from '@astrojs/starlight/components/MarkdownContent.astro'
+import { uiLabels } from '../ui-labels'
+
+const labels = uiLabels(Astro.locals.starlightRoute.lang)
+---
+
+<Default><slot /></Default>
+<dialog class="lightbox" data-zoom-label={labels.zoomImage}>
+  <form method="dialog">
+    <button aria-label={labels.closeImage}><img alt="" /></button>
+  </form>
+</dialog>
+
+<script>
+  // 正文里带说明文字、又不在链接里的图片可以点开查看，再点一下或按 Esc 关闭。
+  const dialog = document.querySelector<HTMLDialogElement>('dialog.lightbox')
+  const full = dialog?.querySelector('img')
+  if (dialog && full) {
+    for (const image of document.querySelectorAll<HTMLImageElement>('.sl-markdown-content img')) {
+      if (!image.alt || image.closest('a')) continue
+      image.tabIndex = 0
+      image.setAttribute('role', 'button')
+      image.setAttribute('aria-label', `${dialog.dataset.zoomLabel}：${image.alt}`)
+      image.style.cursor = 'zoom-in'
+      const open = () => {
+        full.src = image.currentSrc || image.src
+        full.alt = image.alt
+        dialog.showModal()
+      }
+      image.addEventListener('click', open)
+      image.addEventListener('keydown', (event) => {
+        if (event.key !== 'Enter' && event.key !== ' ') return
+        event.preventDefault()
+        open()
+      })
+    }
+  }
+</script>
+
+<style>
+  .lightbox {
+    margin: auto;
+    padding: 0;
+    border: 0;
+    max-width: 96vw;
+    max-height: 96vh;
+    background: transparent;
+  }
+
+  .lightbox::backdrop {
+    background: rgb(0 0 0 / 0.85);
+  }
+
+  button {
+    display: block;
+    border: 0;
+    padding: 0;
+    background: transparent;
+    cursor: zoom-out;
+  }
+
+  img {
+    display: block;
+    width: auto;
+    max-width: 96vw;
+    max-height: 96vh;
+  }
+</style>

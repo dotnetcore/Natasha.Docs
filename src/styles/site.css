@@ -1,0 +1,6 @@
+/* 宽屏模式放宽正文栏。窄屏是 Starlight 的默认宽度。 */
+@media (min-width: 50em) {
+  :root[data-content-width='wide'] {
+    --sl-content-width: min(67.5rem, calc(100vw - 2rem));
+  }
+}
