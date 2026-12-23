@@ -1,0 +1,4 @@
+skillKits:
+  - writer
+  - localization
+  - hagicode-extend: { workflow: public-source }
