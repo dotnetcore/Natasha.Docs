@@ -1,0 +1,38 @@
+---
+title: Natasha
+description: Docs about Natasha project
+template: splash
+hero:
+  image:
+    html: '<img src="/images/console.gif" style="width:100%;height:auto" alt="Console 动态生成类型" />'
+  actions:
+    - text: 开发文档
+      link: /docs/
+      icon: right-arrow
+    - text: GitHub
+      link: https://github.com/dotnetcore/Natasha
+      icon: github
+      variant: minimal
+---
+
+import { Card, CardGrid } from '@astrojs/starlight/components'
+
+<CardGrid>
+  <Card title="动态构建">
+    <img src="/images/concurrency.svg" alt="" width="200" height="200" />
+
+    基于 Roslyn 的 C# 动态程序集构建库，该库允许开发者在运行时使用 C# 代码构建域 / 程序集 / 类 / 结构体 / 枚举 / 接口 / 方法等，使得程序在运行的时候可以增加新的模块及功能。
+  </Card>
+  <Card title="安全可控">
+    <img src="/images/scale-out.svg" alt="" width="200" height="200" />
+
+    Natasha 集成了域管理/插件管理，可以实现域隔离，域卸载，热拔插等功能。
+  </Card>
+  <Card title="全面易用">
+    <img src="/images/full-lifetime.svg" alt="" width="200" height="200" />
+
+    该库遵循完整的编译流程，提供完整的错误提示， 可自动添加引用，完善的数据结构构建模板让开发者只专注于程序集脚本的编写，兼容 netcoreapp2.0+ / netcoreapp3.0+, 跨平台，统一、简便的链式 API。
+  </Card>
+</CardGrid>
+
+[.NET Core Community (NCC)](https://github.com/dotnetcore) · MIT © dotnetcore

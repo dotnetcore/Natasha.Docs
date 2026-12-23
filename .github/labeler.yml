@@ -2,10 +2,7 @@
 
 📖 Docs: 
 - changed-files:
-  - any-glob-to-any-file: 'src/docs/**/*'
-🌍 i18n: 
-- changed-files:
-  - any-glob-to-any-file: 'src/i18n/en-US/**/*'
+  - any-glob-to-any-file: 'src/content/docs/**/*'
 Actions: 
 - changed-files:
   - any-glob-to-any-file: '.github/workflows/**/*'

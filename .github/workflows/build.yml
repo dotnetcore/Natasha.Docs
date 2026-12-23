@@ -4,27 +4,19 @@ on:
     branches:
       - main
       - develop
-      - feature/docusaurus
-  push:
-    branches:
-      - feature/docusaurus
 
 jobs:
   build:
-    name: Build docusaurus Site
+    name: Build Starlight Site
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4
+      - uses: pnpm/action-setup@v6
       - uses: actions/setup-node@v4
         with:
-          node-version: "18"
-      - name: install yarn
-        run: npm i -g --force yarn
-      - name: restore yarn
-        run: |
-          cd $GITHUB_WORKSPACE/src
-          yarn install
-      - name: yarn build
-        run: |
-          cd $GITHUB_WORKSPACE/src
-          yarn run build
+          node-version: "22"
+          cache: pnpm
+      - name: install
+        run: pnpm install --frozen-lockfile
+      - name: build
+        run: pnpm build
