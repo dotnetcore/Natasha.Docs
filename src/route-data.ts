@@ -3,8 +3,7 @@ import { defineRouteMiddleware } from '@astrojs/starlight/route-data'
 // Starlight 已经写了标题、描述、canonical 和大部分 Open Graph 标签，这里补分享图和结构化数据。
 export const onRequest = defineRouteMiddleware((context) => {
   const { head, entry, siteTitle, lang } = context.locals.starlightRoute
-  const base = import.meta.env.BASE_URL.replace(/\/?$/, '/')
-  const image = new URL(`${base}favicon.png`, context.site).href
+  const image = new URL('/favicon.png', context.site).href
   const url = new URL(context.url.pathname, context.site).href
   const home = entry.data.template === 'splash'
   const description = head.find((tag) => tag.attrs?.name === 'description')?.attrs?.content

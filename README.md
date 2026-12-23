@@ -32,10 +32,7 @@ pnpm check
 
 ## 部署
 
-推送到 `main` 后有两条部署工作流：
-
-- Azure Static Web Apps：正式站点 <https://natasha.dotnetcore.xyz>。
-- GitHub Pages：需要先在仓库的 Settings → Pages 里把来源设为 GitHub Actions。
+推送到 `main` 后，Azure Static Web Apps 工作流会构建并部署正式站点 <https://natasha.dotnetcore.xyz>。
 
 ## 编写文档
 

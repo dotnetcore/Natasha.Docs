@@ -1,5 +1,3 @@
-import { glob, readFile, writeFile } from 'node:fs/promises'
-import { fileURLToPath } from 'node:url'
 import { defineConfig } from 'astro/config'
 import starlight from '@astrojs/starlight'
 import { satteri } from '@astrojs/markdown-satteri'
@@ -7,27 +5,6 @@ import { prePaint } from './src/preferences'
 
 // 旧站点的中文页面在 /zh-Hans/ 下。这些网址会落到 404 页，再去掉前缀跳到现在的地址。
 const redirectOldLocale = "/^\\/(zh-Hans|ja-JP)\\//.test(location.pathname)&&location.replace(location.pathname.replace(/^\\/[^/]+/,'')+location.search+location.hash)"
-
-// GitHub Pages 把项目站点放在 /<仓库名>/ 下，部署工作流用 BASE_PATH 传入这个前缀。
-const base = process.env.BASE_PATH || '/'
-
-// Astro 不会给正文和首页里以 / 开头的链接、图片加前缀，构建完成后统一补上。
-const prefixBase = {
-  name: 'prefix-base',
-  hooks: {
-    'astro:build:done': async ({ dir }) => {
-      if (base === '/') return
-      const root = fileURLToPath(dir)
-      for await (const file of glob('**/*.html', { cwd: root })) {
-        const html = await readFile(root + file, 'utf8')
-        await writeFile(
-          root + file,
-          html.replace(/(\s(?:href|src)=")(\/(?!\/)[^"]*)/g, (match, attr, url) => (url === base || url.startsWith(`${base}/`) ? match : attr + base + url)),
-        )
-      }
-    },
-  },
-}
 
 // 正文图片延迟加载。
 const lazyImage = {
@@ -40,7 +17,6 @@ const lazyImage = {
 const lazyImages = { name: 'lazy-images', element: lazyImage, mdxJsxFlowElement: lazyImage, mdxJsxTextElement: lazyImage }
 
 export default defineConfig({
-  base,
   site: 'https://natasha.dotnetcore.xyz',
   // 保留正文里的直引号，不自动换成弯引号。
   markdown: { processor: satteri({ features: { smartPunctuation: false }, hastPlugins: [lazyImages] }) },
@@ -77,6 +53,5 @@ export default defineConfig({
         { label: '更新历史', collapsed: true, items: [{ autogenerate: { directory: 'docs/release_notes' } }] },
       ],
     }),
-    prefixBase,
   ],
 })
