@@ -11,7 +11,7 @@ sidebar:
 
 ## 前提条件
 
-1. 引入 `DotNetCore.Compile.Environment` 环境包， 该包将在编译时输出引用程序集到 refs 文件夹下。
+1. 引入 `DotNetCore.Compile.Environment` 环境包（3.2.0 已验证可用）。编译时，该包会把引用程序集输出到程序目录下的 `refs` 文件夹。
 2. 引入 `DotNetCore.Natasha.CSharp.Compiler` 编译单元包和 `DotNetCore.Natasha.CSharp.Compiler.Domain` Core 版本的编译域包。
 3. 使用预热方法为智能编译做准备。
 4. 智能编译。
@@ -26,15 +26,11 @@ sidebar:
 ```cs
 NatashaManagement
     //获取链式构造器
-    .GetInitializer() 
+    .GetInitializer()
     //使用引用程序集中的命名空间
     .WithRefUsing()
     //使用引用程序集中的元数据
     .WithRefReference()
-    //使用内存中的命名空间
-    .WithMemoryUsing()
-    //使用内存中的元数据
-    .WithMemoryReference()
     //使用文件来持久化缓存 命名空间
     .WithFileUsingCache()
     //过滤哪些元数据是不能用的，被排除的
@@ -43,20 +39,22 @@ NatashaManagement
     .Preheating<NatashaDomainCreator>();
 ```
 
-如果不指定相关 API ,预热将跳过此行为，例如只写 WithXXXReference 不写 using 相关的 API, 那么 Natasha 预热时将只对元数据进行操作，不会缓存 using code. 这样做的好处是实现了高度定制化，按需预热。
+同一类设置只能选一个：`WithRefUsing` 与 `WithMemoryUsing`、`WithRefReference` 与 `WithMemoryReference` 写在同一条链上时，后调用的覆盖先调用的。
+
+如果不指定 using 相关的 API，预热会跳过 Using 的处理。例如只调用 `WithRefReference`，那么 Natasha 预热时只处理元数据，不缓存 Using Code。这样可以按需预热，定制程度更高。
 
 ### 普通预热
-1. 泛型预热方法将自动创建 编译域创建者 单例。
-2. 传入 false 参数以达到禁用运行时程序集的作用，Natasha 将会选择引用程序集预热。
-3. 第一个参数指是否从内存程序集中提取 Using Code， 设置为 false 将从引用程序集中提取 Using。
-4. 第二个参数指是否从内存程序集中提取 元数据，设置为 false 将从引用程序集中提取 元数据。
+1. 泛型预热方法会自动创建编译域创建者单例。
+2. 传入 `false` 时，Natasha 使用引用程序集预热。传入 `true` 则使用内存中的实现程序集，见 [2.1 智能编译模式 - 实现程序集](/docs/compile/SmartMode-Full/)。
+3. 第一个参数 `useRuntimeUsing` 为 `false` 时，从引用程序集提取 Using Code。
+4. 第二个参数 `useRuntimeReference` 为 `false` 时，从引用程序集提取元数据。
 ```cs
 //注册编译域并预热方法
 NatashaManagement.Preheating<NatashaDomainCreator>(false, false);
-//或 V9 版本
+//等价的链式写法（V9 版本起可用）
 NatashaManagement
     //获取链式构造器
-    .GetInitializer() 
+    .GetInitializer()
     //使用引用程序集中的命名空间
     .WithRefUsing()
     //使用引用程序集中的元数据
@@ -66,14 +64,14 @@ NatashaManagement
 ```
 
 ### Using缓存预热
-第一次生成将 Using Code 写入缓存文件  Natasha.Namespace.cache 中，后续重启会自动从文件中加载。
+第三个参数 `useFileCache` 设为 `true` 时，第一次预热会把 Using Code 写入程序目录下的 `Natasha.Namespace.cache` 文件，之后重启会直接从该文件加载。
 ```cs
 //注册编译域并预热方法
-NatashaManagement.Preheating<NatashaDomainCreator>(false, false，true);
-//或 V9 版本
+NatashaManagement.Preheating<NatashaDomainCreator>(false, false, true);
+//等价的链式写法（V9 版本起可用）
 NatashaManagement
     //获取链式构造器
-    .GetInitializer() 
+    .GetInitializer()
     //使用引用程序集中的命名空间
     .WithRefUsing()
     //使用引用程序集中的元数据
@@ -93,11 +91,12 @@ NatashaManagement.Preheating(false, false);
 ```
 
 ### 过滤预热
+排除方法的第一个参数 `asmName` 在提取 Using 时为 `null`，判断前请先检查它。
 ```cs
 //如果存在 Dapper 主版本高于 12 的程序集，则不要将它加入缓存。
 //传入排除方法
 NatashaManagement.Preheating<NatashaDomainCreator>((asmName, name) => {
-    if (asmName.Name != null)
+    if (asmName != null && asmName.Name != null)
     {
         if (asmName.Name.Contains("Dapper") && asmName.Version!.Major > 12)
         {
@@ -105,7 +104,7 @@ NatashaManagement.Preheating<NatashaDomainCreator>((asmName, name) => {
         }
     }
     return false;
-},false, false，true);
+}, false, false, true);
 ```
 
 > 也许您的环境过于复杂，从而遇到一些意外，请您精简代码之后，确保异常能够重现，提交 issue 给 Natasha。 
@@ -118,14 +117,13 @@ NatashaManagement.Preheating<NatashaDomainCreator>((asmName, name) => {
 ```cs
 AssemblyCSharpBuilder builder = new();
 var myAssembly = builder
-    .UseRandomDomain()
+    .UseRandomLoadContext()
     .UseSmartMode() //启用智能模式
     .Add("public class A{ }")
     .GetAssembly();
 ```
 
-智能模式将合并 共享域与当前域的 元数据以及 Using, 并启用语义检查.
-智能模式的 API 逻辑为：
+智能模式会合并共享域与当前域的元数据和 Using，并启用语义检查。智能模式的 API 逻辑为：
 ```cs
 .WithCombineReferences(item => item.UseAllReferences())
 .WithCombineUsingCode(UsingLoadBehavior.WithAll)
@@ -133,15 +131,15 @@ var myAssembly = builder
 .WithSemanticCheck();
 ```
 
-可以参考[元数据管理与微调] 对 元数据 的合并行为进行微调。
-可以参考[微调Using覆盖] 对 UsingCode 的合并行为进行微调。
+可以参考[元数据管理与微调](/docs/compile/Metadata/) 对元数据的合并行为进行微调。
+可以参考[微调Using覆盖](/docs/compile/Metadata/#元数据微调) 对 Using Code 的合并行为进行微调。
 
 ## 其他案例
 
 #### 批量排除程序集
 
 ```cs
-NatashaInitializer.Preheating((asmName, name) => {
+NatashaManagement.Preheating<NatashaDomainCreator>((asmName, name) => {
     if (name != null)
     {
         if (name.Contains("System"))
@@ -182,16 +180,16 @@ NatashaInitializer.Preheating((asmName, name) => {
         }
     }
     return true;
-}，false, false);
+}, false, false);
 ```
 
 #### 根据版本排除程序集
 
-该示例使用 AssemblyName 进行判断程序集名称及版本, 以下代码排除了 dapper 主版本号为 12 的程序集引用文件;
+该示例使用 AssemblyName 判断程序集名称及版本，以下代码排除了 Dapper 主版本号高于 12 的程序集引用文件。与上一节相同，判断前要先检查 `asmName` 是否为 `null`：
 
 ```cs
-NatashaInitializer.Preheating((asmName, name) => {
-    if (asmName.Name != null)
+NatashaManagement.Preheating<NatashaDomainCreator>((asmName, name) => {
+    if (asmName != null && asmName.Name != null)
     {
         if (asmName.Name.Contains("Dapper") && asmName.Version!.Major > 12)
         {
@@ -199,7 +197,7 @@ NatashaInitializer.Preheating((asmName, name) => {
         }
     }
     return false;
-});
+}, false, false);
 ```
 
-> 减少程序集引用文件的加载,可以有效的控制内存涨幅.
+> 减少程序集引用文件的加载，可以有效控制内存涨幅。

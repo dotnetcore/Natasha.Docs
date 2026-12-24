@@ -11,6 +11,8 @@ slug: docs/常见问题
 
 #### emit 版本
 ```cs
+using System.Reflection.Emit;
+
         DynamicMethod dynamicMethod = new DynamicMethod("FloorDivMethod", typeof(double), new Type[] { typeof(double) }, typeof(Program).Module);
 
         ILGenerator ilGenerator = dynamicMethod.GetILGenerator();
@@ -26,6 +28,8 @@ slug: docs/常见问题
 
 #### 表达式树版本
 ```cs
+using System.Linq.Expressions;
+
         ParameterExpression valueParameter = Expression.Parameter(typeof(double), "value");
 
         Expression divisionExpression = Expression.Divide(valueParameter, Expression.Constant(0.3));
@@ -38,6 +42,8 @@ slug: docs/常见问题
 
 #### Natasha 版本
 ```cs
+//不预热时需要先注册域实现，否则 LoadContext 为空，会抛出 NullReferenceException
+NatashaManagement.RegistDomainCreator<NatashaDomainCreator>();
 AssemblyCSharpBuilder builder = new();
 var func = builder
     .UseRandomLoadContext()
@@ -54,7 +60,6 @@ var func = builder
 > 该扩展库 `DotNetCore.Natasha.CSharp.Extension.MethodCreator` 在原 Natasha 基础上封装，并在 Natasha v9.0 版本后发布。
 ```cs
 var simpleFunc = "return Math.Floor(arg1/0.3);"
-    .WithSimpleBuilder()
     .WithMetadata(typeof(Math))
     .ToFunc<double, double>();
 ```
@@ -72,28 +77,36 @@ var simpleFunc = "return Math.Floor(arg1/0.3);"
 
 ### 我只想使用 using 全集，但不想添加那么多的引用。
 
-答：Natasha 在 v9.0 版本后支持只预热 using 而不添加引用，新增了初始化方法：
+答：Natasha 在 v9.0 版本后新增了只预热 using 的初始化方法。预热时只调用 `WithMemoryUsing()`，不预热引用：
 ```cs
 NatashaManagement
     .GetInitializer()
     .WithMemoryUsing()
-    //.WithRefUsing()
-    //.WithMemoryReference()
-    //.WithRefReference();
-    //.WithExcludeReferences((asm, @namespace) => 
-        //!string.IsNullOrWhiteSpace(@namespace) && 
-        //@namespace.StartsWith("Microsoft.VisualBasic"))
     .Preheating<NatashaDomainCreator>();
 ```
+引用由每个构建器按需添加。`UsingLoadBehavior.WithCurrent` 只使用当前域加载或编译产生的 using。添加类型后，该类型所在的命名空间才可用，例如下例中的 `System.Linq`：
+```cs
+AssemblyCSharpBuilder builder = new();
+builder
+    .UseRandomLoadContext()
+    .UseSimpleMode()
+    .WithCombineUsingCode(UsingLoadBehavior.WithCurrent)
+    .ConfigLoadContext(ctx => ctx
+        .AddReferenceAndUsingCode<object>()
+        //需要其他命名空间时，添加该命名空间中的任意类型
+        .AddReferenceAndUsingCode(typeof(System.Linq.Enumerable)));
+```
+
+> 注意：使用 `UsingLoadBehavior.WithAll` 合并全部 using 时，如果只添加了少量引用，会因为 using 的命名空间所在程序集没有被引用而编译失败（CS0234）。
 ### 能否复用之前创建的编译单元？
 
-答：Natasha v9.0 之前不推荐复用，v9.0 后推出了 Api : `Reset`. 该方法有非常详细的注释引导和提示您需要注意的复用事项。
+答：Natasha v9.0 之前不推荐复用，v9.0 后推出了 API `Reset`。该方法有非常详细的注释引导和提示您需要注意的复用事项。
 
 ### 如果不懂元数据，也不想理 using 管理，能否写出一手好的可靠的动态功能逻辑？
 
 答：很勉强，Natasha 全预热的情况下也不可避免复杂环境带来的各种版本不一致，using 滥用等情况。就拿简单的例子来说：
 ```cs
-namspace MyNamespace{
+namespace MyNamespace{
 
     public static class File{
 
