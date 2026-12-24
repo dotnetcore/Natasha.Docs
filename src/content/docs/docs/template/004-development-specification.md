@@ -33,22 +33,21 @@ Package(Builder) + API + Extension => Operator
 
 - Template 构建模板
   使用 Template 模板构建运行时脚本字符串，模板对外暴漏 API 以方便使用者组成编译字符串。
-  - UsingTemplat 是 Natasha 内置模板，提供了从命名空间到完整对象的代码构建。
-  - DelegateTemplate 是 Natasha 内置模板，提供了方法代码的构建。
-  - FieldTemplate 是 Natasha 内置模板，提供了字段代码的构建。
-  - PropertyTemplate 是 Natasha 内置模板，提供了属性代码的构建。
+  - `UsingTemplate<T>` 是 Natasha 内置模板，提供了从命名空间到完整对象的代码构建。
+  - `DelegateTemplate<T>` 是 Natasha 内置模板，提供了方法代码的构建。
+  - `FieldTemplate<T>` 是 Natasha 内置模板，提供了字段代码的构建。
+  - `PropertyTemplate<T>` 是 Natasha 内置模板，提供了属性代码的构建。
 
 <br/>  
      
 - Compiler 编译器
   编译器接收模板提供的字符串并进行编译，完成 Builder 的编译任务。
-  - AssemblyCSharpBuilder  : 使用 Natasha 的 CSharp 编译器可以轻松的完成字符串的编译和元数据的提取。
-
+  - `AssemblyCSharpBuilder`：把字符串编译成程序集（`GetAssembly()`），并提取元数据。
 
 <br/>
 
-  直接使用 Natasha 内置的 Builder 可以快速实现定制，例如： OopBuilder[TOperator] ，MethodBuilder[Operator] 泛型方法。
-  前者为其提供对象构造模板，后者专注构建方法。
+  直接使用 Natasha 内置的 Builder 可以快速实现定制，例如 `OopBuilder<T>` 与 `MethodBuilder<T>` 泛型类。
+  前者为对象构造提供模板，后者专注构建方法。
 
 <br/>
      
@@ -59,10 +58,10 @@ Operator 在 Builder 的基础上进行了 Package 封装，Operator 存储了 B
 
 #### 案例
 
-例如 Natasha 内置的 [FastMethodOperator](https://github.com/dotnetcore/Natasha/blob/master/src/Natasha.CSharp/Natasha.CSharp.Template/Api/Level1/Operator/FastMethodOperator.cs) 在 [MethodBuilder](https://github.com/dotnetcore/Natasha/blob/master/src/Natasha.CSharp/Natasha.CSharp.Template/Builder/MethodBuilder.cs) 的基础上进行了包装和简化，FastMethodOpeartor 的初始化函数中定制了一个专属自己的脚本构建流程，如下模板翻译成 `public static` ：
+例如 Natasha 内置的 [FastMethodOperator](https://github.com/dotnetcore/Natasha/blob/main/src/Natasha.CSharp/Component/Core/Natasha.CSharp.Template.Core/API/Level1/Operator/FastMethodOperator.cs) 在 [MethodBuilder](https://github.com/dotnetcore/Natasha/blob/main/src/Natasha.CSharp/Component/Core/Natasha.CSharp.Template.Core/API/Builder/MethodBuilder.cs) 的基础上进行了包装和简化。`FastMethodOperator` 的构造函数中定制了一个专属自己的脚本构建流程，其中的设置如下，它让生成的方法成为 `public static`：
 
 ```cs
 this.Access(AccessFlags.Public)
-.Modifier(ModifierFlags.Static);
+.Modifier(ModifierFlags.Static)
+.UseRandomName();
 ```
-
