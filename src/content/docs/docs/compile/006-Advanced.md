@@ -121,7 +121,7 @@ Natasha 支持 dll、pdb 和 xml 文件输出，其中 xml 保存程序集的注
 ```cs
 var builder = new AssemblyCSharpBuilder().UseRandomLoadContext().UseSmartMode();
 builder.Add("public class A { public int M() => 1; }");
-//写法一：输出到文件夹，以程序集名为文件名，写入 dll、pdb 和 xml 文件
+//写法一：输出到文件夹，以程序集名为文件名，写入 dll 和 xml 文件（Debug 模式还会写入 pdb）
 builder.WithFileOutput("output");
 //写法二：一次指定三个文件的路径
 builder.WithFileOutput("output/MyAssembly.dll", "output/MyAssembly.pdb", "output/MyAssembly.xml");
@@ -131,7 +131,7 @@ builder.SetDllFilePath("output/MyAssembly.dll")
     .SetCommentFilePath("output/MyAssembly.xml");
 ```
 
-> 注意：默认的编译模式与 Release 模式相同，不产生 pdb 文件。需要 pdb 文件时，先调用 `WithDebugCompile()`。
+> 注意：`AssemblyCSharpBuilder` 默认按 Debug 模式编译，写文件时会生成 pdb。智能模式使用 Release 编译，不产生 pdb，需要时调用 `WithDebugCompile()`。
 
 #### 程序集输出
 
@@ -171,4 +171,4 @@ builder
     .CompileWithoutAssembly();
 ```
 
-> 注意：引用程序集不能被加载执行，因此不能对它调用 `GetAssembly()`，否则会抛出 `BadImageFormatException`。没有调用 `UseSmartMode()` 的默认构建器在输出引用程序集时会抛出 `IndexOutOfRangeException`。
+> 注意：引用程序集不能被加载执行，因此不能对它调用 `GetAssembly()`，否则会抛出 `BadImageFormatException`。引用程序集输出需要 Release 编译，智能模式已经是 Release。默认构建器按 Debug 编译，要先调用 `WithReleaseCompile()`，否则抛出 `IndexOutOfRangeException`。
